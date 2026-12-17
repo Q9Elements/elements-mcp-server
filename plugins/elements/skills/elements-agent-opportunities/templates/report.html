@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Fill with scripts/fill_report.py and values.json.
+     Construct summary, ranked rows and finalist evidence using references/report.md.
+     Validate every placeholder before opening the populated report. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{BRAND_TITLE_HTML}}</title>
+<style>
+{{BRAND_CSS_HTML}}
+:root { --crit:#d64545; --warn:#c77700; --ok:#1a8f5a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --crit:#ff6b6b; --warn:#e0a03a; --ok:#3ecf8e; } }
+:root[data-theme="dark"] { --crit:#ff6b6b; --warn:#e0a03a; --ok:#3ecf8e; }
+* { box-sizing:border-box; } body { margin:0; font-size:15px; line-height:1.55; } .sub { color:var(--muted); font-size:13px; } .brand-panel { padding:20px 0; } .brand-panel h2 { font-size:16px; margin:0 0 10px; } .empty { color:var(--muted); font-style:italic; padding:24px 0; } .card { background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; margin:12px 0; } .card h3 { margin:0 0 4px; font-size:14.5px; } .card .csub { color:var(--muted); font-size:12.5px; margin-bottom:8px; } .callout { border-left:3px solid var(--accent); background:var(--surface); padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; font-size:13px; } .callout.warn { border-left-color:var(--warn); } .badges { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; } .badge { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--rule); color:var(--muted); } .badge.crit{ color:var(--crit); border-color:var(--crit);} .badge.warn{ color:var(--warn); border-color:var(--warn);} .badge.info{ color:var(--accent); border-color:var(--accent);} .badge.ok{ color:var(--ok); border-color:var(--ok);} .badge.conv{ color:var(--heading); border-color:var(--accent);} .badge.na{ opacity:.6; } table { font-size:13px; margin:8px 0; }   td.num { font-variant-numeric:tabular-nums; } .bar { display:inline-block; height:8px; background:var(--accent); border-radius:4px; vertical-align:middle; } ul { margin:6px 0; padding-left:18px; } li { margin:2px 0; } code { background:var(--surface); padding:1px 5px; border-radius:4px; font-size:12.5px; } .stat { display:inline-block; min-width:110px; margin:4px 16px 4px 0; } .stat .n { font-size:20px; font-weight:700; } .stat .l { color:var(--muted); font-size:11.5px; display:block; }
+</style>
+</head>
+<body>
+<div class="brand-container">
+  {{BRAND_HEADER_HTML}}
+  <p class="sub">{{REFMODEL_NAME}}: {{SCANNED_COUNT}} objects scanned · ranked by agentic-opportunity score · reference model analysis</p>
+</div>
+  <nav class="brand-tabs" role="tablist" aria-label="Agent opportunities report">
+    <button type="button" class="brand-tab" role="tab" id="exec-button" aria-controls="tab-exec" aria-selected="true" tabindex="0" data-tab="exec">Executive summary</button>
+    <button type="button" class="brand-tab" role="tab" id="ranked-button" aria-controls="tab-ranked" aria-selected="false" tabindex="-1" data-tab="ranked">Ranked table</button>
+    <button type="button" class="brand-tab" role="tab" id="f1-button" aria-controls="tab-f1" aria-selected="false" tabindex="-1" data-tab="f1" disabled>#1 {{F1_NAME}}</button>
+    <button type="button" class="brand-tab" role="tab" id="f2-button" aria-controls="tab-f2" aria-selected="false" tabindex="-1" data-tab="f2" disabled>#2 {{F2_NAME}}</button>
+    <button type="button" class="brand-tab" role="tab" id="f3-button" aria-controls="tab-f3" aria-selected="false" tabindex="-1" data-tab="f3" disabled>#3 {{F3_NAME}}</button>
+  </nav>
+<main class="brand-container">
+  <section class="brand-panel" role="tabpanel" id="tab-exec" aria-labelledby="exec-button" tabindex="0" data-tab="exec">
+    <h2>Where agents should exist</h2><p>{{EXEC_NARRATIVE}}</p>
+    <div>
+      <span class="stat"><span class="n">{{N_CANDIDATES}}</span><span class="l">candidates with signal</span></span>
+      <span class="stat"><span class="n">{{N_CONV}}</span><span class="l">conversational-agent</span></span>
+      <span class="stat"><span class="n">{{N_DET}}</span><span class="l">automation-gap</span></span>
+      <span class="stat"><span class="n">{{N_WELL}}</span><span class="l">well-automated</span></span>
+      <span class="stat"><span class="n">{{N_OVERLOAD}}</span><span class="l">cognitive-overload</span></span>
+      <span class="stat"><span class="n">{{N_ASSIST}}</span><span class="l">assistant / deflection</span></span>
+      <span class="stat"><span class="n">{{N_CLEANUP}}</span><span class="l">cleanup</span></span>
+    </div>
+    <p class="sub">Each object counts once in its primary lane. Cognitive-overload and Assistant / deflection may also count as secondary opportunities, so lane tiles need not sum to the candidate total.</p>
+    <div class="callout">
+      <strong>Telemetry coverage.</strong> {{COVERAGE_STATEMENT}}
+    </div>
+    <p>Top opportunities:</p>
+    <ol>
+      {{TOP_FINALISTS_HTML}}
+    </ol>
+  </section>
+  <section class="brand-panel" role="tabpanel" id="tab-ranked" aria-labelledby="ranked-button" tabindex="0" data-tab="ranked" hidden>
+    <h2>All scanned objects</h2>
+    <div class="brand-table-scroll"><table>
+      <thead><tr>
+        <th>#</th><th>Object</th><th>Type</th><th class="num">Score</th><th>Score source</th><th>Lane</th>
+        <th class="num">Records</th><th class="num">Unstr%</th><th class="num">Config</th><th>Why (top factors)</th>
+      </tr></thead>
+      <tbody>{{RANKED_ROWS_HTML}}</tbody>
+    </table></div>
+    <p class="sub">{{RANKING_STATUS}}</p>
+    <p class="sub">Unstr% shows recomputed / server ratios with their score source. Config counts configuration items. Incoming automation tiles count references (edges).</p>
+  </section>
+  <section class="brand-panel" role="tabpanel" id="tab-f1" aria-labelledby="f1-button" tabindex="0" data-tab="f1" hidden>
+    <h2>{{F1_NAME}} <span class="badge conv">{{F1_CLASS}}</span></h2><p>{{F1_NARRATIVE}}</p>
+    <div class="card"><h3>The receipts</h3><div>
+      <span class="stat"><span class="n">{{F1_RECORDS}}</span><span class="l">records</span></span>
+      <span class="stat"><span class="n">{{F1_UNSTR}}</span><span class="l">free-text ratio and source</span></span>
+      <span class="stat"><span class="n">{{F1_VELOCITY}}</span><span class="l">net records / {{F1_WINDOW_DAYS}} days</span></span>
+      <span class="stat"><span class="n">{{F1_FLOWS}} Flow / {{F1_APEX}} Apex Class</span><span class="l">incoming references (edges)</span></span>
+      <span class="stat"><span class="n">{{F1_CONFIG}}</span><span class="l">configuration items</span></span>
+    </div><p>Qualifying content fields and population: {{F1_CONTENT_FIELDS}}</p></div><div class="card"><h3>Current automation landscape</h3><p>{{F1_AUTOMATION}}</p></div><div class="card"><h3>Recommended agent shape and expected impact</h3><p>{{F1_RECOMMENDATION}}</p></div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-f2" aria-labelledby="f2-button" tabindex="0" data-tab="f2" hidden>
+    <h2>{{F2_NAME}} <span class="badge conv">{{F2_CLASS}}</span></h2><p>{{F2_NARRATIVE}}</p>
+    <div class="card"><h3>The receipts</h3><div>
+      <span class="stat"><span class="n">{{F2_RECORDS}}</span><span class="l">records</span></span>
+      <span class="stat"><span class="n">{{F2_UNSTR}}</span><span class="l">free-text ratio and source</span></span>
+      <span class="stat"><span class="n">{{F2_VELOCITY}}</span><span class="l">net records / {{F2_WINDOW_DAYS}} days</span></span>
+      <span class="stat"><span class="n">{{F2_FLOWS}} Flow / {{F2_APEX}} Apex Class</span><span class="l">incoming references (edges)</span></span>
+      <span class="stat"><span class="n">{{F2_CONFIG}}</span><span class="l">configuration items</span></span>
+    </div><p>Qualifying content fields and population: {{F2_CONTENT_FIELDS}}</p></div><div class="card"><h3>Current automation landscape</h3><p>{{F2_AUTOMATION}}</p></div><div class="card"><h3>Recommended agent shape and expected impact</h3><p>{{F2_RECOMMENDATION}}</p></div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-f3" aria-labelledby="f3-button" tabindex="0" data-tab="f3" hidden>
+    <h2>{{F3_NAME}} <span class="badge conv">{{F3_CLASS}}</span></h2><p>{{F3_NARRATIVE}}</p>
+    <div class="card"><h3>The receipts</h3><div>
+      <span class="stat"><span class="n">{{F3_RECORDS}}</span><span class="l">records</span></span>
+      <span class="stat"><span class="n">{{F3_UNSTR}}</span><span class="l">free-text ratio and source</span></span>
+      <span class="stat"><span class="n">{{F3_VELOCITY}}</span><span class="l">net records / {{F3_WINDOW_DAYS}} days</span></span>
+      <span class="stat"><span class="n">{{F3_FLOWS}} Flow / {{F3_APEX}} Apex Class</span><span class="l">incoming references (edges)</span></span>
+      <span class="stat"><span class="n">{{F3_CONFIG}}</span><span class="l">configuration items</span></span>
+    </div><p>Qualifying content fields and population: {{F3_CONTENT_FIELDS}}</p></div><div class="card"><h3>Current automation landscape</h3><p>{{F3_AUTOMATION}}</p></div><div class="card"><h3>Recommended agent shape and expected impact</h3><p>{{F3_RECOMMENDATION}}</p></div></section>
+</main>
+{{BRAND_TABS_HTML}}
+</body>
+</html>

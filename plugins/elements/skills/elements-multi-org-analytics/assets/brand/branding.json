@@ -1,0 +1,32 @@
+{
+  "name": "Elements.cloud",
+  "logo": {
+    "light": "logo-colour.png",
+    "dark": "logo-white.png"
+  },
+  "fonts": {
+    "heading": "\"Geist\", \"Inter\", system-ui, sans-serif",
+    "body": "\"Funnel Sans\", \"Inter\", system-ui, sans-serif"
+  },
+  "colors": {
+    "light": {
+      "heading": "#2c1a4f",
+      "accent": "#7d3fb8",
+      "text": "#1b2330",
+      "muted": "#596578",
+      "page": "#fcfaff",
+      "surface": "#ffffff",
+      "rule": "#e5d8fa"
+    },
+    "dark": {
+      "heading": "#eadfff",
+      "accent": "#b98af0",
+      "text": "#e6e3ef",
+      "muted": "#a9a3bc",
+      "page": "#14101d",
+      "surface": "#1e1829",
+      "rule": "#40335c"
+    }
+  },
+  "masthead_line": "Findings, options and recommendations are the analyst's reading of the tool evidence. Each tab lists its sources."
+}

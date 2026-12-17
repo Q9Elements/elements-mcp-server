@@ -1,0 +1,43 @@
+<p>Apply your organisation's branding to supported reports and documents while keeping the Elements credit.</p>
+
+<h2>What you can brand</h2>
+<p>You can apply your own publisher branding to HTML reports from these core skills:</p>
+<ul>
+<li>Org Diagnostic</li>
+<li>Change Briefing</li>
+<li>Tech Debt</li>
+<li>Package Uninstall</li>
+<li>Agent Opportunities</li>
+<li>Decision Engine</li>
+<li>Multi-Org Analytics</li>
+<li>Org-to-Process (the Agent Finder report)</li>
+</ul>
+<p>The Analyze Change Impact, Data Load Impact and Remove Unused Apex playbooks also produce branded HTML reports. Elements Map and Design uses the same branding for its solution overview Word document.</p>
+
+<h2>What the branding controls</h2>
+<p>Each branded skill has a branding.json file in its assets/brand folder. For example, Example Consulting can set:</p>
+<ul>
+<li><code>name</code>: the publisher name in the report heading and the Word document author, such as Example Consulting.</li>
+<li><code>logo.light</code>: the required logo for light backgrounds, such as example-logo.png. <code>logo.dark</code> is optional; without it, the light logo also appears in dark mode.</li>
+<li><code>fonts.heading</code> and <code>fonts.body</code>: the typefaces for headings and body text, such as Georgia and Arial.</li>
+<li><code>colors.light</code> and <code>colors.dark</code>: the palettes for light and dark mode. Each covers headings, accents, text, muted text, the page background, surfaces and dividing lines, with an optional warning colour. For example, Example Consulting might choose a purple heading and a white surface for light mode. If the dark palette is omitted, it is derived from the light palette.</li>
+<li><code>masthead_line</code>: the sentence under the report header, such as "Prepared by Example Consulting for your team."</li>
+</ul>
+<p>The Word document uses the light logo, the light palette, and the first font named in each font setting.</p>
+
+<h2>Choose a logo</h2>
+<p>Use a PNG or JPEG logo. For JPEG, use red, green and blue (RGB) or greyscale, rather than CMYK. The same logo file works in HTML and Word; SVG and WebP are not supported. The HTML header displays the logo about 56 pixels high, so an image roughly 168 pixels high helps it look sharp.</p>
+
+<h2>Apply your branding</h2>
+<ol>
+<li>Download or fork the plugin so you have your own copy. A plugin installed from the marketplace is replaced when it updates, so changes made there are lost.</li>
+<li>For each branded skill you use, replace its <code>branding.json</code> and the logo files named in it. Keep the logo file names consistent with those in <code>branding.json</code>.</li>
+<li>If you modify an Elements plugin, rename your copy so its plugin name and display name no longer use "Elements".</li>
+</ol>
+
+<h2>The Elements credit</h2>
+<p>Every deliverable carries the text "Powered by Elements.cloud". It appears in the HTML header, on the Word title page, under the title of Markdown files and titled chat reports, or in the README or cover note accompanying a data export. The credit is separate from <code>branding.json</code> and stays when you change your branding. It is governed by the <a href="https://elements.cloud/app-terms-of-service/">Elements.cloud App Terms of Service</a>.</p>
+
+<h2>Check the result</h2>
+<p>Open an HTML report in a browser in light and dark mode using your system setting, and check it at phone width. Open the Word document and check its title page.</p>
+<p>The report checks flag colours and fonts outside the branding settings. Use <code>branding.json</code> for your changes instead of editing report pages.</p>

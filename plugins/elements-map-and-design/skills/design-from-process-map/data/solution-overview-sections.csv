@@ -1,0 +1,12 @@
+order,section_id,title,on,content
+1,title,Title page,yes,"Publisher logo, project title and subtitle, optional customer name, date, version, prepared by, Powered by Elements.cloud"
+2,contents,Contents,yes,Generated from the sections that are on
+3,overview,Document overview and governance,yes,"Purpose, audience, context, target system and source of reference, change log, contributors, how the design was produced and its confidence"
+4,process,Business process in scope,yes,"Link to the source map, summary of its top level, personas from its people resources"
+5,by-area,Solution by process area,yes,"One subsection per top-level step: its process level, data model and integrations summed up with faithful pictures where available, then the solution direction"
+6,data-model,Data model,yes,"Diagram picture and links, legend, entity table, field tables for custom and proposed objects"
+7,integrations,Integrations,yes,"Diagram picture and links, integration table, middleware decisions"
+8,security,Users and data security,yes,"The access matrix named as a separate file and summed up (counts, delete access, integration users), personas to permission controllers"
+9,decisions,"Decisions, assumptions, gaps and open questions",yes,"Decisions log, inferred items, gaps, manual handoffs with no system"
+10,appendix-traceability,Appendix A: traceability,yes,Each process step with the entities and systems it gives rise to
+11,appendix-check,Appendix B: derivability check,yes,Each level's score and findings

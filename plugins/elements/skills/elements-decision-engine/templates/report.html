@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+## Contents
+- Report purpose
+- Styles
+- Stage tabs and panels
+- Tab behavior
+
+  Decision Engine report for automation or schema change planning.
+  Populate from typed top-level results using ../references/results.md.
+  Fill a content file and run ../scripts/render_report.py to produce the self-contained report.
+  Retain BRAND markers for script injection. Escape returned text before insertion.
+  Replace placeholders; keep stage status, evidence coverage and skipped reasons visible.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- BRAND_TITLE -->
+<!-- BRAND_CSS -->
+<style>
+  /* Semantic severity colours, with theme-specific contrast. */
+  :root { --crit:#d64545; --warn:#a65c00; --ok:#167647; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --crit:#ff6b6b; --warn:#e0a03a; --ok:#3ecf8e; }
+  }
+  :root[data-theme="dark"] { --crit:#ff6b6b; --warn:#e0a03a; --ok:#3ecf8e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-size:15px; line-height:1.55; }
+  .mission-context { margin:20px 0; }
+  .mission-context .sub { color:var(--muted); font-size:13px; }
+  .brand-panel { padding:20px 0; }
+  .brand-panel h2 { font-size:16px; margin:0 0 10px; }
+  .empty { color:var(--muted); font-style:italic; padding:24px 0; }
+  .card { background:var(--surface); border:1px solid var(--rule); border-radius:10px;
+          padding:14px 16px; margin:12px 0; }
+  .card h3 { margin:0 0 4px; font-size:14.5px; }
+  .card .csub { color:var(--muted); font-size:12.5px; margin-bottom:8px; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--rule);
+           color:var(--muted); }
+  .badge.crit{ color:var(--crit); border-color:var(--crit); }
+  .badge.warn{ color:var(--warn); border-color:var(--warn); }
+  .badge.info{ color:var(--accent); border-color:var(--accent); }
+  .badge.ok  { color:var(--ok);   border-color:var(--ok);   }
+  .badge.rec { color:var(--heading); background:var(--surface); border-color:var(--accent); font-weight:600; }
+  table { font-size:13px; margin:8px 0; }
+
+
+  ul { margin:6px 0; padding-left:18px; } li { margin:2px 0; }
+  code { background:var(--surface); padding:1px 5px; border-radius:4px; font-size:12.5px; }
+  .pros li::marker{ color:var(--ok);} .cons li::marker{ color:var(--warn);}
+</style>
+</head>
+<body>
+<div class="brand-container">
+  <!-- BRAND_HEADER -->
+  <div class="mission-context">
+    <!-- Replace with the mission summary. -->
+    <h2>Change Plan: <span id="mission-title">{{CHANGE_TITLE}}</span></h2>
+    <div class="sub">Path: {{WORKFLOW}} · Reference model: {{REFMODEL_NAME}} · Requirements and stories are drafts; analysis artifacts are stored in Elements.</div>
+    <p id="source-context">{{SYNC_RECENCY}}</p>
+    <p id="coverage-context">{{COVERAGE_SUMMARY}}</p>
+  </div>
+
+</div>
+  <nav class="brand-tabs" role="tablist" aria-label="Decision Engine stages">
+    <!-- Enable tabs containing results or status explanations, including skipped and failed stages.
+         Select the entry stage for standalone requests; keep aria-selected and hidden aligned. -->
+    <button class="brand-tab" type="button" role="tab" id="inventory-button" aria-controls="tab-inventory" aria-selected="true" tabindex="0" data-tab="inventory">Inventory</button>
+    <button class="brand-tab" type="button" role="tab" id="recommendation-button" aria-controls="tab-recommendation" aria-selected="false" tabindex="-1" data-tab="recommendation" disabled>Recommendation</button>
+    <button class="brand-tab" type="button" role="tab" id="dependencies-button" aria-controls="tab-dependencies" aria-selected="false" tabindex="-1" data-tab="dependencies" disabled>Dependencies</button>
+    <button class="brand-tab" type="button" role="tab" id="impact-button" aria-controls="tab-impact" aria-selected="false" tabindex="-1" data-tab="impact" disabled>Change Impact</button>
+    <button class="brand-tab" type="button" role="tab" id="what-fires-button" aria-controls="tab-what-fires" aria-selected="false" tabindex="-1" data-tab="what-fires" disabled>What fires</button>
+    <button class="brand-tab" type="button" role="tab" id="risk-button" aria-controls="tab-risk" aria-selected="false" tabindex="-1" data-tab="risk" disabled>Architecture Risk</button>
+    <button class="brand-tab" type="button" role="tab" id="backlog-button" aria-controls="tab-backlog" aria-selected="false" tabindex="-1" data-tab="backlog" disabled>Backlog</button>
+  </nav>
+<main class="brand-container">
+
+  <!-- ============ ONE PANEL PER STAGE. Fill from typed stage results. ============ -->
+  <!-- Example content (Inventory) shows the intended pattern: intro prose + a table/cards. -->
+  <section class="brand-panel" role="tabpanel" id="tab-inventory" aria-labelledby="inventory-button" tabindex="0" data-tab="inventory">
+    <h2>{{INVENTORY_HEADING}}</h2>
+    <!-- Summary derived from inventory rows and coverage. -->
+    <p>{{INVENTORY_NARRATIVE}}</p>
+    <div class="brand-table-scroll"><table>
+      <thead><tr><!-- Automation: name/type/triggerEvents/writeTargetEntities. Schema: name/type/parent/purpose. -->
+      <th>{{NAME_COLUMN}}</th><th>Type</th><th>{{CONTEXT_COLUMN}}</th><th>{{DETAIL_COLUMN}}</th></tr></thead>
+      <tbody><!-- one escaped row per automations[] or schemaNodes[] item --></tbody>
+    </table></div>
+  </section>
+
+  <section class="brand-panel" role="tabpanel" id="tab-recommendation" aria-labelledby="recommendation-button" tabindex="0" data-tab="recommendation" hidden><h2>Recommendation</h2>
+    <!-- one .card per options[]; badges: implementationMode (automation), accepted mode (schema), "Recommended".
+         Body: summary + Pros (ul.pros) + Cons (ul.cons) + Open questions. Mark the accepted option. -->
+    <div class="empty">Pending.</div>
+  </section>
+  <section class="brand-panel" role="tabpanel" id="tab-dependencies" aria-labelledby="dependencies-button" tabindex="0" data-tab="dependencies" hidden><h2>Dependency Scan</h2>
+    <div class="empty">Pending.</div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-impact" aria-labelledby="impact-button" tabindex="0" data-tab="impact" hidden><h2>Change Impact</h2>
+    <div class="empty">Pending.</div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-what-fires" aria-labelledby="what-fires-button" tabindex="0" data-tab="what-fires" hidden><h2>What fires</h2>
+    <div class="empty">Pending.</div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-risk" aria-labelledby="risk-button" tabindex="0" data-tab="risk" hidden><h2>Architecture Risk</h2>
+    <!-- one .card per risks[]; badge class by severity (crit/warn/info); show evidence in <code>. -->
+    <div class="empty">Pending.</div></section>
+  <section class="brand-panel" role="tabpanel" id="tab-backlog" aria-labelledby="backlog-button" tabindex="0" data-tab="backlog" hidden><h2>Backlog (draft)</h2>
+    <!-- Render each story field (description, acceptanceCriteria, implementationDetails) as sanitized Markdown per ../references/results.md. -->
+    <div class="empty">Pending.</div></section>
+</main>
+
+<!-- BRAND_TABS_JS -->
+</body>
+</html>

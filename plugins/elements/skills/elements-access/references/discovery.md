@@ -1,0 +1,19 @@
+# Discovery
+
+## Space and reference model
+
+Use confirmed identifiers for the intended space. When space resolution is needed, `get_space_context` identifies authorized spaces; pass the intended `teamId` to subsequent reads. For `active_space_required`, resolve the intended authorized space before retrying. For `wrong_active_space`, pass the reference model's space identifier or reauthorize with that space selected.
+Call `list_reference_models({teamId,delivery:"file"})`, omitting optional `teamId` when the session already resolves the intended space. This read requires `mcp:spaces:read` and an unsuspended space. It is unpaged and lists visible reference models in the selected space. Read `referenceModels[].refModelId` and `activeSpace.teamId` from the parsed reply; entries supply the reference model identifier, and the active-space object supplies the space identifier.
+
+## Find the component
+
+Call `search_metadata({refModelId,queries,sfType?,limit?,skip?,teamId?})`. Supply 1 to 20 trimmed query terms, each 2 to 256 characters. Replace or drop unusable terms; if none remains, ask for a keyword. An invalid term refuses the whole request; validation details identify its array position.
+`sfType` is an optional string of at most 64 characters. `limit` accepts integers 1 to 200 (default 50); use 200 for a broad search to reduce calls. `skip` accepts integers 0 to 100000 (default 0).
+The reply has `nodes` carrying `nodeId,name,apiName,sfType,path`, plus `count,totalItems,skip,hasMore`; `count` is the page length. While `hasMore` is true, increase `skip` by the nodes returned, and retain all pages needed to resolve the intended component. If zero nodes arrive with `hasMore:true`, report stalled discovery rather than repeating the same page indefinitely.
+When the intended component is not among the returned nodes and more matches remain, start a search with `delivery:"file"` and no `limit` or `skip`: it returns every match as newline-delimited JavaScript Object Notation (NDJSON) part files, one row per node. While `status:"running"`, wait `retryAfterSeconds` and call again with identical arguments; `totalRows` while running is progress, not the final total. Follow `partsFrom: nextPartsFrom` with the same selection until no `nextPartsFrom` remains, even when `status:"complete"`. Resolve the component only after completion and acquisition of every part.
+Use `get_metadata_component({refModelId,nodeId,teamId?,delivery:"file"})` to disambiguate a match. It requires metadata read scope and reference model view permission. A parsed match that already identifies the intended component suffices.
+
+## Hydrate discovery and oversized count replies
+
+Request `delivery:"file"` on eligible discovery reads when a file is wanted. A finished reply is a manifest, regardless of size. It carries `status`, `resultId`, `computedAt`, `totalRows`, `partsTotal`, `parts`, `failed`, `failedTotal`, `instruction` and the page's other fields inline. Each part has `url`, `format`, `rows`, `bytes`, `sha256`, `expiresInSeconds` and `expiresAt`. Newline-delimited JavaScript Object Notation (NDJSON) lines contain the omitted list's rows; a `format:"json"` part contains the whole result. Follow `nextPartsFrom` as `partsFrom` to acquire all links. Download each part while valid for the returned `expiresInSeconds` and verify its bytes, digest and row count. For a blocked host, use the page fallback in [acquisition.md](acquisition.md). Continue the tool's pagination separately.
+The native-parts script handles access row envelopes; hydrate discovery files separately. On `fileError`, consume usable inline fields. For `list_reference_models`, retry once with `delivery:"file"`; if publication fails again, narrow with `search` and report reference models still missing. For other reads, follow supported continuation and report the remaining gap.

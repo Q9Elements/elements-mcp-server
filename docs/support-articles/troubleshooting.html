@@ -1,0 +1,62 @@
+<p>If your artificial intelligence (AI) assistant can't connect to the Elements Model Context Protocol (MCP) server, or something isn't behaving as expected, start here.</p>
+
+<h2>Prerequisites</h2>
+<ul>
+
+<li>You've followed the steps in 'Connect your AI assistant to Elements'.</li>
+</ul>
+
+<h2>Common issues</h2>
+
+<h3>The AI assistant cannot download a result file</h3>
+<p>Your AI assistant cannot download a result file when the Amazon Simple Storage Service (S3) host is blocked. Allow the result-file host for your instance in your network, proxy or AI client, or ask your assistant to use <code>read_result_file</code> for text files with a <code>fileId</code>. Reading pages is slower and uses context. ZIP bundles require the download host. For change-history snapshots, use <code>as:"xml"</code> and <code>historyType:"audit_log"</code> when the snapshot host is blocked. See <a href="connect-your-mcp-client.html#result-file-downloads">result-file downloads</a>.</p>
+
+<h3>I can't connect, or no Spaces appear</h3>
+<p>The most common cause is that the Space isn't licensed for the MCP server yet. MCP is included in Advanced Metadata Management, or in Core Metadata Management with the Agentic Org Management add-on, and Elements enables it per Space. If a Space you expect to see is missing from the consent screen, it isn't licensed yet; once it is, reconnect and it will appear.</p>
+
+<h3>I'm stuck in a sign-in loop</h3>
+<p>Clear your assistant's saved Elements authorization and try connecting again. In most clients this is an option in the same menu where you added the connection; look for 'Disconnect' or 'Remove server' before reconnecting.</p>
+
+<h3>I get a 401 or 405 error when I open the URL</h3>
+<p>The Elements MCP endpoint only accepts signed-in <code>POST</code> requests, which your client's MCP library sends automatically. A plain browser visit sends a <code>GET</code> request instead, so you'll see an error: <code>401 Unauthorized</code> if you're not signed in, or <code>405 Method Not Allowed</code> if you are. Either way, this is expected and doesn't mean the service is down; connect through a supported client instead of opening the URL directly.</p>
+
+<h3>I get a 'too many requests' or 'server busy' message</h3>
+<p>To keep the service responsive for everyone, each connection is rate-limited and can run up to 20 requests at the same time; the server as a whole also has a limit and may reply 'server busy' under heavy load, and diagram changes and exports (<code>manage_diagram</code>, <code>create_map</code>, <code>create_map_from_template</code>, <code>import_diagram</code>, <code><code>export_diagram</code></code>) run one at a time on each server, so one sent while another is being saved may get 'server busy' too. Your assistant will report this as a rate limit (<code>rate_limited</code>), too many requests at once (<code>too_many_concurrent_requests</code>), or a busy server (<code>server_busy</code>), and each one says how many seconds to wait. Wait the full time before trying again; <strong>retrying sooner won't work, but it won't extend the pause either</strong>. Then ask your assistant to make fewer requests in parallel.</p>
+
+<h3>A large request times out</h3>
+<p>Large-result behavior depends on the tool. Some tools return rows as part files. Oversized resumable pages may be shortened with a continuation hint, and other oversized results are filed. If a request times out, narrow the search, filter, or item selection and try again. See 'Supported tools in the Elements MCP server'.</p>
+
+<h3>I have access to more than one Space</h3>
+<p>If your account belongs to more than one Space, Elements asks you to choose which one (or ones) the connection can use when you first sign in. A connection can also use a Space it creates with <code>create_space</code> if MCP is enabled at creation. To add another Space, revoke the connection and reconnect. A Space enabled for MCP after creation also requires reconnecting; see 'MCP security &amp; admin controls'. When no Space is active, Elements uses your eligible default Space if it is authorized, or else the one eligible authorized Space if there is exactly one; otherwise, the call returns <code>active_space_required</code>. If none of the authorized Spaces can be used, every request is refused except disconnecting the connection. <code>unauthorized_space</code> means a tool call named a Space outside the connection's authorized Spaces; this can happen even when the connection is authorized for only one Space, and the call is rejected. Authorized Spaces include those selected at consent and Spaces the connection creates with <code>create_space</code> when MCP is enabled at creation. A Space named explicitly must also be authorized and enabled for the MCP server. Ask your assistant to switch Spaces at any time, for example: <em>"Switch to the example project Space."</em></p>
+
+<p>[[IMAGE: Space picker shown when more than one Space is available]]</p>
+
+<h3>I used the wrong instance host</h3>
+<p>Elements runs in more than one location, so an endpoint that works for one Org may not work for another. Always match the URL shown in your browser when you're logged into Elements to the endpoint in the table in 'Connect your AI assistant to Elements'; never guess based on location.</p>
+
+<h3>ChatGPT says a plugin upload is a duplicate</h3>
+<p>The plugin name can remain on your account after you uninstall it. Log out of ChatGPT and back in. If ChatGPT still refuses the upload, the name is held by an earlier upload.</p>
+
+<h3>A plugin, its skills, or its tools don't appear in ChatGPT</h3>
+<p>After you upload or connect a plugin, log out of ChatGPT and back in.</p>
+
+<h3>Codex skills aren't listed</h3>
+<p>Run <code>/skills</code> and turn on the Elements skills you need. Invoke a skill with <code>$</code>, for example <code>$elements-spaces</code>.</p>
+
+<h3>Claude Desktop or claude.ai shows <code>${user_config.apiHost}</code> in the connector URL</h3>
+<p>Replace <code>${user_config.apiHost}</code> with your Elements host. See the Claude Desktop / claude.ai section in 'Connect your AI assistant to Elements' for the full steps.</p>
+
+<h3>Some Elements tools are silently missing from Cursor's tool list</h3>
+<p>Cursor drops any tool whose combined user-chosen server key and tool name exceeds 60 characters. Name the server <code>elements</code>, the key used throughout these docs, then start a new Cursor session so it re-fetches the tool list.</p>
+
+<h2>FAQs</h2>
+
+<p><strong>Is my data stored outside Elements?</strong> No. The MCP server reads from the same Elements data your account can already access; no additional copy of your data is created or stored by the connection itself.</p>
+
+<p><strong>Which AI assistants are supported?</strong> Any assistant whose MCP client supports remote MCP servers with the MCP standard's secure sign-in (OAuth 2.1 with PKCE). Elements has been tested with Claude (CLI and Cowork), Codex CLI, ChatGPT (Work), and Cursor.</p>
+
+<p><strong>My assistant says it doesn't have a tool, or can't do something these articles describe.</strong> The tool list depends on the plan and add-ons of your authorized Spaces. Role requirements, such as Space admin or Author, are checked when you call a tool; a call without the required role is refused with <code>access_denied</code>. If your connection covers several Spaces, a tool available through one Space can return <code>feature_not_enabled</code> for a missing plan or feature flag, or <code>access_denied</code> for a missing Elements role or resource access. A feature-flag refusal may tell your assistant to check Spaces with <code>get_space_context</code> and switch with <code>set_active_space</code>; role and resource refusals do not always include that hint. <code>Requires a Pro Plus space</code> means the Space needs a Core or Advanced Metadata Management plan or must be a consulting Space; an expired trial does not qualify. <code>Requires Org AI Analysis add-on</code> means the Space needs the Automation &amp; Execution Intelligence add-on on Core Metadata Management; Advanced Metadata Management includes it. For any other refusal, contact your Elements representative, who can match it to your plan. See 'Supported tools in the Elements MCP server'.</p>
+
+<p><strong>An explanation keeps returning the same failure.</strong> If explanation generation fails, Elements remembers the failure for about 32 minutes for that reference model, component and aspect. This applies to summary, purpose, chain, data lineage and order of execution explanations. Your assistant should report the error code and message and wait for the remembered failure to expire before trying again. Trying again immediately returns the same failure. A saved result or a running generation takes priority. For <code>missing_automation_summary</code>, the automation-summary batch must also finish; waiting alone does not help if it was never scheduled. A <code>rate_limited</code> refusal starts no generation and is not remembered as a generation failure. Your assistant can try again after the supplied <code>retryAfterSeconds</code>.</p>
+
+<p><strong>How do I revoke access?</strong> Removing the server from your client's config stops that client using it, but the server-side connection remains until its refresh token expires, 30 days after its last refresh. A connection used at least monthly stays signed in. To revoke it immediately, go to your Elements profile, select the 'Connected apps' tab, find the connection, and click 'Revoke'. Space administrators can remove their Space from a connection. This takes effect immediately.</p>
